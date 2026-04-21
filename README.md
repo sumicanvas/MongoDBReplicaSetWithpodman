@@ -7,8 +7,8 @@ How to set up MongoDB ReplicaSet
 
 이 프로젝트는 **Podman**을 사용하여 **MongoDB Replica Set**을 구성하고, **Node.js**로 간단한 API를 빌드하여 고가용성(High Availability) 및 장애 조치(Failover)를 테스트하는 과정을 다룹니다. 
 
-## 1. 학습 목표
-* MongoDB Replica Set 아키텍처 이해
+## MongoDB Replica Set 아키텍처
+* MongoDB Replica Set 은 고가용성을 제공하고 Write/Read 트레픽을 분산할 수 있습니다. 최소 3개 노드로 구성됩니다.
 * <img width="467" height="390" alt="image" src="https://github.com/user-attachments/assets/11c2193b-647f-4d39-83e0-89a6986084b4" />
 
 * Primary와 Secondary 간의 Failover(장애 조치) 동작 확인 
@@ -18,20 +18,20 @@ How to set up MongoDB ReplicaSet
 Mac 환경에서 다음 도구들을 설치하고 초기화합니다. 
 
 ```bash
-# 1. 필수 도구 설치 (Homebrew 사용)
+# 필수 도구 설치 (Homebrew 사용)
 # podman 과 mongo shell, Node.js 를 설치합니다.
 
 brew install podman mongosh node 
 
-# 2. Podman 머신 초기화 및 시작
+# Podman 머신 초기화 및 시작
 podman machine init 
 podman machine start
 
-# 3. 설치 확인 :  podman 이 제대로 동작하는지 확인합니다. 확인 후 삭제 ( podman rm -f hello-world)
+# 설치 확인 :  podman 이 제대로 동작하는지 확인합니다. 확인 후 삭제 ( podman rm -f hello-world)
 podman run hello-world 
 ```
 
-## 3. 실습 단계
+## 3. 설치 및 테스트
 
 ### Step 1: MongoDB Replica Set 노드 실행
 3개의 MongoDB 컨테이너를 실행하여 Replica Set을 구성할 준비를 합니다. 
@@ -85,7 +85,7 @@ var cfg = rs.conf();
 cfg.members[0].host = "10.x.x.x:27017"; // mongo1
 cfg.members[1].host = "10.x.x.x:27017"; // mongo2
 cfg.members[2].host = "10.x.x.x:27017"; // mongo3
-
+```
 
 ### Step 3: 샘플 데이터 삽입
 테스트를 위한 데이터베이스와 문서를 생성합니다.
