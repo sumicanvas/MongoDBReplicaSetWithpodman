@@ -121,6 +121,7 @@ npm install express mongodb
 ```
 <img width="531" height="652" alt="image" src="https://github.com/user-attachments/assets/a0c85327-2350-4f0c-ba48-02d1ff0bedb8" />
 
+   
 * `server.js` 파일을 생성하고 아래 코드를 작성한 저장합니다. 
 ```
 const express = require("express");
@@ -149,32 +150,38 @@ async function start() {
 
 start();
 ```
-# 터미널에서  `server.js` 실행
+* 터미널에서  `server.js` 실행
 ```
 node server.js
 ```
+<img width="476" height="90" alt="image" src="https://github.com/user-attachments/assets/c32e6183-e792-4cc9-8d2c-0450f7a9d901" />
+
+   
+* 27117 노드에 접속해서 상태 확인
+mongosh mongodb://localhost:27117 --eval "rs.status()" | grep -E "name|stateStr"
 
 ### Step 5: Postman 테스트
-Postman에서 `GET http://localhost:3000/products` 요청을 보내 데이터가 잘 들어오는지 확인합니다.
+웹브라우저에서 `http://localhost:3000/products` 요청을 보내 데이터가 잘 들어오는지 확인합니다.
+<img width="1012" height="94" alt="image" src="https://github.com/user-attachments/assets/8e6ee31a-6c8a-4ad8-aa5c-c21b2f7516b2" />
 
-> [cite_start]**[이곳에 Postman 응답 결과 JSON 캡처 추가]** [cite: 115, 117, 119, 120, 121]
+
 
 ### Step 6: Failover 시뮬레이션
-[cite_start]Primary 노드를 강제로 중단시켜 새로운 Primary가 선출되는지 확인합니다. [cite: 122, 123]
+클러스터 상태 확인 후 Primary 노드를 강제로 중단시켜 새로운 Primary가 선출되는지 확인합니다. 
+
+<img width="669" height="141" alt="image" src="https://github.com/user-attachments/assets/9765e87c-7148-4996-9dd0-f19eaa77e330" />
 
 ```bash
 # Primary 노드 중단
-[cite_start]podman stop mongo1 [cite: 125]
+podman stop mongo1  
 
 # 다른 노드에서 상태 확인
-[cite_start]mongosh mongodb://localhost:27018 [cite: 128]
-[cite_start]rs.status() [cite: 131]
+[cite_start]mongosh mongodb://localhost:27118 [cite: 128]
+[cite_start]rs.status() 
 ```
-* [cite_start]**결과:** 새로운 PRIMARY가 선출되며, 기존 API는 중단 없이 정상적으로 응답해야 합니다. [cite: 134, 135]
+<img width="736" height="1104" alt="image" src="https://github.com/user-attachments/assets/4b5ae0e9-44fd-4bb6-9d8c-295164a7a1fe" />
+
 
 ---
 
-## 4. 실습 결과 (Outcome)
-* [cite_start]MongoDB의 **고가용성(High Availability)** 원리 이해 [cite: 138]
-* [cite_start]복제셋 아키텍처 및 API 연동 실습 완료 [cite: 139, 140]
-* [cite_start]장애 발생 시 자동 복구(Failover) 동작 검증 [cite: 141]
+
