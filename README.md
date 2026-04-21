@@ -88,32 +88,75 @@ cfg.members[2].host = "10.x.x.x:27017"; // mongo3
 
 
 ### Step 3: 샘플 데이터 삽입
-[cite_start]테스트를 위한 데이터베이스와 문서를 생성합니다. [cite: 64, 65]
+테스트를 위한 데이터베이스와 문서를 생성합니다.
 
 ```javascript
 use inventory [cite: 67]
-
+# 테스트 데이터 삽입
 db.products.insertMany([
   {name: "laptop", price: 1200},
   {name: "mouse", price: 25},
   {name: "keyboard", price: 70}
-[cite_start]]) [cite: 70, 71, 72, 73]
+])
+
+# 검증
+db.products.find()
 ```
+
+<img width="1060" height="829" alt="image" src="https://github.com/user-attachments/assets/63b9bb3e-4335-4466-947b-0ae7770681e7" />
+
 
 ### Step 4: Simple API 구축
-[cite_start]Node.js와 Express를 사용하여 MongoDB 데이터를 조회하는 API를 만듭니다. [cite: 77, 85]
+[Node.js와 Express를 사용하여 MongoDB 데이터를 조회하는 API를 만듭니다. 
 
 ```bash
-[cite_start]mkdir inventory-api && cd inventory-api [cite: 80, 81]
-[cite_start]npm init -y [cite: 84]
-[cite_start]npm install express mongodb [cite: 85]
+# 프로젝트 디렉토리 생성 및 이동
+mkdir inventory-api && cd inventory-api 
+
+# Node.js 프로젝트 초기화
+npm init -y 
+
+# 필수 패키지(Express, MongoDB 드라이버) 설치
+npm install express mongodb
+```
+<img width="531" height="652" alt="image" src="https://github.com/user-attachments/assets/a0c85327-2350-4f0c-ba48-02d1ff0bedb8" />
+
+* `server.js` 파일을 생성하고 아래 코드를 작성한 저장합니다. 
+```
+const express = require("express");
+const { MongoClient } = require("mongodb");
+const app = express();
+const port = 3000;
+
+// Replica Set 연결 문자열
+const uri = "mongodb://localhost:27017/?replicaSet=rs0";
+const client = new MongoClient(uri);
+
+app.get("/products", async (req, res) => {
+    try {
+        const db = client.db("inventory");
+        const products = await db.collection("products").find().toArray();
+        res.json(products);
+    } catch (err) {
+        res.status(500).send(err.message);
+    }
+});
+
+async function start() {
+    await client.connect();
+    app.listen(port, () => console.log(`API running on port ${port}`));
+}
+
+start();
+```
+# 터미널에서  `server.js` 실행
+```
+node server.js
 ```
 
-[cite_start]`server.js` 파일을 생성하고 아래 코드를 작성한 뒤 실행합니다. [cite: 86, 88, 109]
-> [cite_start]**[이곳에 API 서버 실행(`node server.js`) 캡처 추가]** [cite: 105, 109]
-
 ### Step 5: Postman 테스트
-[cite_start]Postman에서 `GET http://localhost:3000/products` 요청을 보내 데이터가 잘 들어오는지 확인합니다. [cite: 110, 111, 114]
+Postman에서 `GET http://localhost:3000/products` 요청을 보내 데이터가 잘 들어오는지 확인합니다.
+
 > [cite_start]**[이곳에 Postman 응답 결과 JSON 캡처 추가]** [cite: 115, 117, 119, 120, 121]
 
 ### Step 6: Failover 시뮬레이션
