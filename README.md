@@ -5,64 +5,93 @@ How to set up MongoDB ReplicaSet
 
 # MongoDB Replica Set & API Testing 실습 (Podman 기반)
 
-[cite_start]이 프로젝트는 **Podman**을 사용하여 **MongoDB Replica Set**을 구성하고, **Node.js**로 간단한 API를 빌드하여 고가용성(High Availability) 및 장애 조치(Failover)를 테스트하는 과정을 다룹니다. [cite: 1, 4, 11, 14]
+이 프로젝트는 **Podman**을 사용하여 **MongoDB Replica Set**을 구성하고, **Node.js**로 간단한 API를 빌드하여 고가용성(High Availability) 및 장애 조치(Failover)를 테스트하는 과정을 다룹니다. 
 
 ## 1. 학습 목표
-* [cite_start]MongoDB Replica Set 아키텍처 이해 [cite: 2, 4]
-* [cite_start]Primary와 Secondary 간의 Failover(장애 조치) 동작 확인 [cite: 5]
-* [cite_start]Node.js를 이용한 기본 CRUD API 구축 및 Postman 테스트 [cite: 5, 6, 7]
+* MongoDB Replica Set 아키텍처 이해
+* <img width="467" height="390" alt="image" src="https://github.com/user-attachments/assets/11c2193b-647f-4d39-83e0-89a6986084b4" />
+
+* Primary와 Secondary 간의 Failover(장애 조치) 동작 확인 
+* Node.js를 이용한 기본 CRUD API 구축 및 Postman 테스트 
 
 ## 2. 사전 준비
-[cite_start]Mac 환경에서 다음 도구들을 설치하고 초기화합니다. [cite: 10, 16, 17]
+Mac 환경에서 다음 도구들을 설치하고 초기화합니다. 
 
 ```bash
 # 1. 필수 도구 설치 (Homebrew 사용)
-[cite_start]brew install podman mongosh node [cite: 18, 20]
+# podman 과 mongo shell, Node.js 를 설치합니다.
+
+brew install podman mongosh node 
 
 # 2. Podman 머신 초기화 및 시작
-[cite_start]podman machine init [cite: 21, 23]
-[cite_start]podman machine start [cite: 24]
+podman machine init 
+podman machine start
 
-# 3. 설치 확인
-[cite_start]podman run hello-world [cite: 25, 27]
+# 3. 설치 확인 :  podman 이 제대로 동작하는지 확인합니다. 확인 후 삭제 ( podman rm -f hello-world)
+podman run hello-world 
 ```
 
 ## 3. 실습 단계
 
 ### Step 1: MongoDB Replica Set 노드 실행
-[cite_start]3개의 MongoDB 컨테이너를 실행하여 복제셋을 구성할 준비를 합니다. [cite: 28, 29]
+3개의 MongoDB 컨테이너를 실행하여 Replica Set을 구성할 준비를 합니다. 
+제 환경에서는 아래 명령어로 수행 시 컨테이너가 자꾸 죽는 현상이 발생해서 -platform linux/arm64, mongo:7.0 옵션과  bind_ip_all 옵션을 추가해서 수행했습니다. 
+``` podman run -d --name mongo2 -p 27018:27017 mongo --replSet rs0 
+```
 
 ```bash
-[cite_start]podman run -d --name mongo1 -p 27017:27017 mongo --replSet rs0 [cite: 31]
-[cite_start]podman run -d --name mongo2 -p 27018:27017 mongo --replSet rs0 [cite: 32]
-[cite_start]podman run -d --name mongo3 -p 27019:27017 mongo --replSet rs0 [cite: 33]
+podman run -d --name mongo2 --platform linux/arm64 -p 27117:27017 mongo:7.0 --replSet rs0 --bind_ip_all
+podman run -d --name mongo2 --platform linux/arm64 -p 27118:27017 mongo:7.0 --replSet rs0 --bind_ip_all 
+podman run -d --name mongo2 --platform linux/arm64 -p 27119:27017 mongo:7.0 --replSet rs0 --bind_ip_all
 ```
-> [cite_start]**[이곳에 `podman ps` 실행 결과 캡처 추가]** [cite: 36, 39, 40, 41]
+<img width="1033" height="346" alt="image" src="https://github.com/user-attachments/assets/4a842b80-1c5c-4e6a-94e5-194cbab4bbfd" />
+<img width="1118" height="106" alt="image" src="https://github.com/user-attachments/assets/66f6afcb-f98a-4b49-8cba-ab84dd9a658b" />
+
+```
+# 정상적으로  running 되었는지 확인 
+podman ps -a --filter name=mongo1 --format "{{.ID}} - {{.Names}} - {{.Status}}"
+```
+
 
 ### Step 2: Replica Set 초기화
-[cite_start]첫 번째 노드에 접속하여 복제셋을 활성화합니다. [cite: 42, 43]
+첫 번째 노드에 접속하여 복제셋을 활성화합니다. 
 
 ```javascript
 // 노드 접속
-[cite_start]mongosh mongodb://localhost:27017 [cite: 45]
+mongosh mongodb://localhost:27017
 
 // 복제셋 초기화 설정
 rs.initiate({
   _id: "rs0",
   members: [
-    {_id: 0, host: "host.containers.internal:27017"},
-    {_id: 1, host: "host.containers.internal:27018"},
-    {_id: 2, host: "host.containers.internal:27019"}
+    {_id: 0, host: "host.containers.internal:27117"},
+    {_id: 1, host: "host.containers.internal:27118"},
+    {_id: 2, host: "host.containers.internal:27119"}
   ]
-[cite_start]}) [cite: 48, 49, 50, 51, 52, 53, 55]
 ```
-> [cite_start]**[이곳에 `rs.status()` 결과 중 PRIMARY/SECONDARY 상태 캡처 추가]** [cite: 56, 58, 61, 62, 63]
+<img width="1050" height="936" alt="image" src="https://github.com/user-attachments/assets/1985c2b5-cbe9-4f55-958c-9c91e372b582" />
+
+```
+# 세컨더리 상태가 비정상이고 connection 문제가 있을 때는 아래 명령어로 각각의 컨테이너의 IP를 확인 후 그 IP 로 변경해줌
+
+podman inspect -f '{{.NetworkSettings.IPAddress}}' mongo1
+podman inspect -f '{{.NetworkSettings.IPAddress}}' mongo2
+podman inspect -f '{{.NetworkSettings.IPAddress}}' mongo3
+
+// mongo shell을 이용해 노드 접속 후 config를 변경해줌
+podman exec -it mongo1 mongosh
+
+var cfg = rs.conf();
+cfg.members[0].host = "10.x.x.x:27017"; // mongo1
+cfg.members[1].host = "10.x.x.x:27017"; // mongo2
+cfg.members[2].host = "10.x.x.x:27017"; // mongo3
+
 
 ### Step 3: 샘플 데이터 삽입
 [cite_start]테스트를 위한 데이터베이스와 문서를 생성합니다. [cite: 64, 65]
 
 ```javascript
-[cite_start]use inventory [cite: 67]
+use inventory [cite: 67]
 
 db.products.insertMany([
   {name: "laptop", price: 1200},
