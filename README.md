@@ -40,9 +40,9 @@ podman run hello-world
 ```
 
 ```bash
-podman run -d --name mongo2 --platform linux/arm64 -p 27117:27017 mongo:7.0 --replSet rs0 --bind_ip_all
+podman run -d --name mongo1 --platform linux/arm64 -p 27117:27017 mongo:7.0 --replSet rs0 --bind_ip_all
 podman run -d --name mongo2 --platform linux/arm64 -p 27118:27017 mongo:7.0 --replSet rs0 --bind_ip_all 
-podman run -d --name mongo2 --platform linux/arm64 -p 27119:27017 mongo:7.0 --replSet rs0 --bind_ip_all
+podman run -d --name mongo3 --platform linux/arm64 -p 27119:27017 mongo:7.0 --replSet rs0 --bind_ip_all
 ```
 <img width="1033" height="346" alt="image" src="https://github.com/user-attachments/assets/4a842b80-1c5c-4e6a-94e5-194cbab4bbfd" />
 <img width="1118" height="106" alt="image" src="https://github.com/user-attachments/assets/66f6afcb-f98a-4b49-8cba-ab84dd9a658b" />
